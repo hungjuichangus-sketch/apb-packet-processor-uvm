@@ -28,4 +28,10 @@ package m1_pkg;
     `include "m1_ctrl_enable_test.sv"
     `include "m1_irq_en_rw_seq.sv"
     `include "m1_irq_en_rw_test.sv"
+    `include "m1_pkt_len_exp_rw_seq.sv"
+    `include "m1_pkt_len_exp_rw_test.sv"
+    `include "m1_unused_bits_seq.sv"
+    `include "m1_unused_bits_test.sv"
+    `include "m1_rw_independence_seq.sv"
+    `include "m1_rw_independence_test.sv"
 endpackage
