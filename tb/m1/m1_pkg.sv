@@ -16,4 +16,12 @@ package m1_pkg;
     `include "m1_cfg_type_mask_test.sv"
     `include "m1_status_seq.sv"
     `include "m1_status_test.sv"
+    `include "m1_irq_en_seq.sv"
+    `include "m1_irq_en_test.sv"
+    `include "m1_irq_sta_seq.sv"
+    `include "m1_irq_sta_test.sv"
+    `include "m1_pkt_len_exp_seq.sv"
+    `include "m1_pkt_len_exp_test.sv"
+    `include "m1_result_err_seq.sv"
+    `include "m1_result_err_test.sv"
 endpackage
