@@ -14,7 +14,7 @@ Every row is one thing the spec says the design must do. Your job is to prove it
 | Spec | Where the spec says it. `Dn` is a decision from the plan |
 | How checked | What the test drives and what it compares |
 | Test | The name of the testbench task that covers this row |
-| Status | `TODO`, `WRITTEN`, `PASS`, `FAIL` |
+| Status | `TODO`, `WRITTEN`, `PASS`, `FAIL`, `PARTIAL` (part of the row passes, the rest is pending: B1, B2 pass over APB, the pin check on algo_mode_o / type_mask_o waits for the M3-side monitor) |
 
 Rule: a row is `PASS` only when a self-checking test that compares against an expected value from the spec passes. Running a line without checking its result does not count.
 
@@ -42,20 +42,20 @@ That lets you create any M3 situation (error, done, busy) on demand.
 
 | ID | Feature | Spec | How checked | Test | Status |
 |---|---|---|---|---|---|
-| A1 |After reset, CTRL reads 0 |5.2 |Reset, read 0x000, expect 32'h0| | Done |
-| A2 |After reset, CFG reads 32'h0000_00F1 |5.2 |Reset, read 0x004 expect 32'h0000_00F1 | | Done |
-| A3 |After reset, STATUS reads 0 |5.2 |Reset, read 0x008 expect 32'h0 | | Done |
-| A4 | | | | | TODO |
-| A5 | | | | | TODO |
-| A6 | | | | | TODO |
-| A7 | | | | | TODO |
+| A1 |After reset, CTRL reads 0 |5.2 |Reset, read 0x000, expect 32'h0| m1_reset_test | PASS |
+| A2 |After reset, CFG reads 32'h0000_00F1 |5.2 |Reset, read 0x004 expect 32'h0000_00F1 | m1_reset_test | PASS |
+| A3 |After reset, STATUS reads 0 |5.2 |Reset, read 0x008 expect 32'h0 | m1_status_test | PASS |
+| A4 |After reset, IRQ_EN reads 0 |5.2 |Reset, read 0x00C, expect 32'h0 | m1_irq_en_test | PASS |
+| A5 |After reset, IRQ_STA reads 0 and irq_o is 0 |5.2, 8.2 |Reset, read 0x010, expect 32'h0; irq_o low (the irq_o check waits for the M3-side monitor) | m1_irq_sta_test | PARTIAL |
+| A6 |After reset, PKT_LEN_EXP reads 0 |5.2 |Reset, read 0x014, expect 32'h0 | m1_pkt_len_exp_test | PASS |
+| A7 |After reset, the result and error registers read 0 |5.2 |All M3 inputs at 0. Read 0x018, 0x01C, 0x020, 0x024, 0x028, expect 32'h0 each | m1_result_err_test | PASS |
 
 ## B. RW registers (spec 5.1, 5.2)
 
 | ID | Feature | Spec | How checked | Test | Status |
 |---|---|---|---|---|---|
-| B1 |CFG[0],algo_mode bit is stored, readable, and appears on algo_mode_o |5.2 |Write CFG=32'h0000_00F0 (algo_mode=0, type_mask=1111): read 0x004, expect 32'h0000_00F0, and algo_mode_o=0 (sampled after the write has finished). Then write CFG=32'h0000_00F1: read, expect 32'h0000_00F1, and algo_mode_o=1 | | TODO |
-| B2 |CFG[7:4], type_mask is stored and appears on type_mask_o |5.2 |For each ?=0-F (16 values): write CFG=32'h0000_00?0 (algo_mode=0 in every write), read 0x004, expect the same value, and type_mask_o equals ? (sampled after the write has finished) | | TODO |
+| B1 |CFG[0],algo_mode bit is stored, readable, and appears on algo_mode_o |5.2 |Write CFG=32'h0000_00F0 (algo_mode=0, type_mask=1111): read 0x004, expect 32'h0000_00F0, and algo_mode_o=0 (sampled after the write has finished). Then write CFG=32'h0000_00F1: read, expect 32'h0000_00F1, and algo_mode_o=1 | m1_cfg_algo_mode_test | PARTIAL |
+| B2 |CFG[7:4], type_mask is stored and appears on type_mask_o |5.2 |For each ?=0-F (16 values): write CFG=32'h0000_00?0 (algo_mode=0 in every write), read 0x004, expect the same value, and type_mask_o equals ? (sampled after the write has finished) | m1_cfg_type_mask_test | PARTIAL |
 | B3 | | | | | TODO |
 | B4 | | | | | TODO |
 | B5 | | | | | TODO |
