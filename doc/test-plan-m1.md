@@ -56,10 +56,11 @@ That lets you create any M3 situation (error, done, busy) on demand.
 |---|---|---|---|---|---|
 | B1 |CFG[0],algo_mode bit is stored, readable, and appears on algo_mode_o |5.2 |Write CFG=32'h0000_00F0 (algo_mode=0, type_mask=1111): read 0x004, expect 32'h0000_00F0, and algo_mode_o=0 (sampled after the write has finished). Then write CFG=32'h0000_00F1: read, expect 32'h0000_00F1, and algo_mode_o=1 | m1_cfg_algo_mode_test | PARTIAL |
 | B2 |CFG[7:4], type_mask is stored and appears on type_mask_o |5.2 |For each ?=0-F (16 values): write CFG=32'h0000_00?0 (algo_mode=0 in every write), read 0x004, expect the same value, and type_mask_o equals ? (sampled after the write has finished) | m1_cfg_type_mask_test | PARTIAL |
-| B3 | | | | | TODO |
-| B4 | | | | | TODO |
-| B5 | | | | | TODO |
-| B6 | | | | | TODO |
+| B3 |CTRL.enable is stored, readable, and appears on enable_o |5.2 |Write CTRL=32'h1 (enable=1, start=0): read 0x000, expect 32'h1, enable_o=1 (pin check pending). Write CTRL=32'h0: read, expect 32'h0, enable_o=0 | m1_ctrl_enable_test | PARTIAL |
+| B4 |IRQ_EN[1:0] are stored, readable, and appear on done_irq_en_o / err_irq_en_o |5.2, D12 |Write 32'h1, 32'h2, 32'h3, 32'h0 in turn: after each, read 0x00C, expect the same value, and check the two pins (pin check pending) | m1_irq_en_rw_test | PARTIAL |
+| B5 |PKT_LEN_EXP[5:0] is stored, readable, and appears on exp_pkt_len_o |5.2 |For each value 0-63: write 0x014, read it back, expect the same value, and exp_pkt_len_o equal (pin check pending) | m1_pkt_len_exp_rw_test | PARTIAL |
+| B6 |Bits outside the defined fields are not stored |5.2 |Write 32'hFFFF_FFFF to CFG: read, expect 32'h0000_00F1. To IRQ_EN: expect 32'h3. To PKT_LEN_EXP: expect 32'h3F | m1_unused_bits_test | PASS |
+| B7 |RW registers do not disturb each other |5.2 |Write a different non-default value to CFG, IRQ_EN and PKT_LEN_EXP, read all three back. Rewrite CFG, read all three again: IRQ_EN and PKT_LEN_EXP keep their values | m1_rw_independence_test | PASS |
 
 ## C. W1P: CTRL.start (spec 5.1, 5.2, D5, D14, D15)
 
