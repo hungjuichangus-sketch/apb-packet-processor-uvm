@@ -24,4 +24,8 @@ package m1_pkg;
     `include "m1_pkt_len_exp_test.sv"
     `include "m1_result_err_seq.sv"
     `include "m1_result_err_test.sv"
+    `include "m1_ctrl_enable_seq.sv"
+    `include "m1_ctrl_enable_test.sv"
+    `include "m1_irq_en_rw_seq.sv"
+    `include "m1_irq_en_rw_test.sv"
 endpackage
