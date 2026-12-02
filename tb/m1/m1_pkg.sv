@@ -34,4 +34,8 @@ package m1_pkg;
     `include "m1_unused_bits_test.sv"
     `include "m1_rw_independence_seq.sv"
     `include "m1_rw_independence_test.sv"
+    `include "m1_status_write_seq.sv"
+    `include "m1_status_write_test.sv"
+    `include "m1_result_err_write_seq.sv"
+    `include "m1_result_err_write_test.sv"
 endpackage
