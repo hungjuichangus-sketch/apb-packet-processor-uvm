@@ -80,8 +80,8 @@ That lets you create any M3 situation (error, done, busy) on demand.
 
 | ID | Feature | Spec | How checked | Test | Status |
 |---|---|---|---|---|---|
-| D1 | | | | | TODO |
-| D2 | | | | | TODO |
+| D1 |Writing STATUS gives PSLVERR=1 and the value does not change |5.1, 8.3, D4 |Read 0x008, write 32'hFFFF_FFFF to 0x008, expect PSLVERR=1, read back, expect the same value as before. (STATUS is 0 in this run; a stronger "value unchanged" check with non-zero inputs waits for the M3-side driver) | m1_status_write_test | PASS |
+| D2 |Writing any RES_* or ERR_FLAG gives PSLVERR=1 and the value does not change |5.1, 8.3, D4 |For 0x018, 0x01C, 0x020, 0x024, 0x028: read, write 32'hFFFF_FFFF, expect PSLVERR=1, read back the unchanged value. (All five are 0 in this run; a stronger check with non-zero inputs waits for the M3-side driver) | m1_result_err_write_test | PASS |
 | D3 | | | | | TODO |
 | D4 | | | | | TODO |
 | D5 | | | | | TODO |
