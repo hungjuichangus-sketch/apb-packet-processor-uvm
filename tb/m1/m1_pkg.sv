@@ -44,4 +44,6 @@ package m1_pkg;
     `include "m1_csr_write_test.sv"
     `include "m1_reserved_read_seq.sv"
     `include "m1_reserved_read_test.sv"
+    `include "m1_reserved_write_seq.sv"
+    `include "m1_reserved_write_test.sv"
 endpackage
