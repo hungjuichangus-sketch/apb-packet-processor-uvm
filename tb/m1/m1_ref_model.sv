@@ -19,6 +19,7 @@ class m1_ref_model;
     logic length_error;
     logic type_error;
     logic chk_error;
+    logic [31:0] pkt_mem [8];
 
     localparam bit [11:0] CTRL            = 12'h000;
     localparam bit [11:0] CFG             = 12'h004;
@@ -55,6 +56,8 @@ class m1_ref_model;
         length_error = 0;
         type_error = 0;
         chk_error = 0;
+        // The spec does not give an SRAM reset value; this design clears it (M2).
+        foreach(pkt_mem[i]) pkt_mem[i] = 0;
     endfunction
 
     function void predict(apb_item item, output bit [31:0] exp_rdata, output bit exp_slverr);
@@ -62,6 +65,16 @@ class m1_ref_model;
         exp_slverr = 0;
         if(item.PADDR[1:0] != 0)begin
             exp_slverr = 1;
+            return;
+        end
+        // PKT_MEM window (spec 6): word N is at 0x040 + 4N.
+        if(item.PADDR >= PKT_MEM_BASE && item.PADDR <= PKT_MEM_END)begin
+            if(!item.PWRITE)
+                exp_rdata = pkt_mem[item.PADDR[4:2]];    // readable at any time
+            else if(busy)
+                exp_slverr = 1;                          // write blocked, SRAM unchanged
+            else
+                pkt_mem[item.PADDR[4:2]] = item.PWDATA;
             return;
         end
         if(item.PWRITE)begin

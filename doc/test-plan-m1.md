@@ -107,30 +107,34 @@ That lets you create any M3 situation (error, done, busy) on demand.
 
 ## F. Address map and PSLVERR (spec 4.2, 8.3, D3, D13)
 
+Rows in this section were written with AI assistance.
+
 | ID | Feature | Spec | How checked | Test | Status |
 |---|---|---|---|---|---|
-| F1 | | | | | TODO |
-| F2 | | | | | TODO |
-| F3 | | | | | TODO |
-| F4 | | | | | TODO |
-| F5 | | | | | TODO |
-| F6 | | | | | TODO |
-| F7 | | | | | TODO |
+| F1 | Reading every defined CSR gives PSLVERR=0 | 4.2, 8.3 | Read the 11 CSRs 0x000-0x028, expect PSLVERR=0 each | m1_csr_read_test | PASS |
+| F2 | Writing every writable CSR gives PSLVERR=0 | 8.3, D4 | Write CTRL (32'h0, so no start), CFG, IRQ_EN, IRQ_STA, PKT_LEN_EXP, expect PSLVERR=0 each | m1_csr_write_test | PASS |
+| F3 | Reading the reserved range 0x02C-0x03F gives PSLVERR=1 and PRDATA=0 | 4.2, D13 | Read 0x02C, 0x030, 0x034, 0x038, 0x03C | m1_reserved_read_test | PASS |
+| F4 | Writing the reserved range gives PSLVERR=1 and no side effect | 4.2, 8.3 | Set CFG=0, write 32'hFFFF_FFFF to each address in the range, then read every CSR: unchanged | m1_reserved_write_test | PASS |
+| F5 | Addresses 0x060 and above give PSLVERR=1, PRDATA=0 and no side effect | 4.2, 8.3, D13 | Write a baseline, then write and read 0x060, 0x064, 0x100, 0x104, 0x140, 0x7FC, 0xFFC. Read back all CSRs and PKT_MEM: unchanged | m1_undefined_addr_test | PASS |
+| F6 | Misaligned addresses give PSLVERR=1 and no side effect | 4.2, D3 | Write a baseline, then write and read 0x001-0x003, 0x005, 0x00D, 0x015, 0x041, 0x042, 0x05D-0x05F. Read back all: unchanged | m1_misaligned_test | PASS |
+| F7 | PSLVERR is 0 in SETUP and when idle, even for a transfer that will fail | D13 | Sample PSLVERR in SETUP and idle cycles around a transfer to a reserved address (needs an assertion) |  | TODO |
 
 ## G. PKT_MEM window (spec 6, D2)
 
+Rows in this section were written with AI assistance.
+
 | ID | Feature | Spec | How checked | Test | Status |
 |---|---|---|---|---|---|
-| G1 | | | | | TODO |
-| G2 | | | | | TODO |
-| G3 | | | | | TODO |
-| G4 | | | | | TODO |
-| G5 | | | | | TODO |
-| G6 | | | | | TODO |
-| G7 | | | | | TODO |
-| G8 | | | | | TODO |
-| G9 | | | | | TODO |
-| G10 | | | | | TODO |
+| G1 | The eight words map to 0x040 + 4N | 6.1 | Write a different value to each word, read each back (pin check on pkt_mem_addr_o / wdata_o pending) | m1_pkt_mem_rw_test | PARTIAL |
+| G2 | Write order does not matter | 6.1 | Write the eight words in reverse order, read back in order | m1_pkt_mem_rw_test | PASS |
+| G3 | Writing one word does not disturb the others | 6.1 | Rewrite word 3 only, read all eight | m1_pkt_mem_rw_test | PASS |
+| G4 | All 32 data bits are stored | 6.2 | All ones, all zeros, A5/5A patterns and a walking one on word 0 | m1_pkt_mem_data_test | PASS |
+| G5 | Reading PKT_MEM gives the SRAM content with PSLVERR=0 | 6.3, D2 | Read each word after writing it (pin check that pkt_mem_re_o rises in SETUP pending) | m1_pkt_mem_rw_test | PARTIAL |
+| G6 | Writing PKT_MEM while busy_i=1 gives PSLVERR=1 and the SRAM is unchanged | 6.3, 8.3 | Drive busy_i=1, write a word, read back the old value (needs the M3-side driver) |  | TODO |
+| G7 | Reading PKT_MEM while busy_i=1 is allowed | 6.3 | Drive busy_i=1, read a word: PSLVERR=0 and the stored value (needs the M3-side driver) |  | TODO |
+| G8 | Writes work again after busy_i drops | 6.3 | busy_i 1 then 0, write, read back the new value (needs the M3-side driver) |  | TODO |
+| G9 | Back-to-back PKT_MEM reads return the right data | D2 | Eight reads with no idle cycle between them (the APB driver always inserts one today) |  | TODO |
+| G10 | CSR accesses never change the SRAM | 6.3 | Fill PKT_MEM, write and read every CSR, read PKT_MEM back (pin check on pkt_mem_we_o pending) | m1_pkt_mem_isolation_test | PARTIAL |
 
 ## H. APB protocol behaviour (spec 4.1)
 
