@@ -38,4 +38,8 @@ package m1_pkg;
     `include "m1_status_write_test.sv"
     `include "m1_result_err_write_seq.sv"
     `include "m1_result_err_write_test.sv"
+    `include "m1_csr_read_seq.sv"
+    `include "m1_csr_read_test.sv"
+    `include "m1_csr_write_seq.sv"
+    `include "m1_csr_write_test.sv"
 endpackage
