@@ -6,6 +6,8 @@ class apb_item extends uvm_sequence_item;
     bit PREADY;
     bit PSLVERR;
 
+    rand bit misaligned;
+
     `uvm_object_utils_begin(apb_item)
         `uvm_field_int(PWRITE, UVM_ALL_ON)
         `uvm_field_int(PADDR, UVM_ALL_ON)
@@ -18,4 +20,9 @@ class apb_item extends uvm_sequence_item;
     function new(string name = "apb_item");
         super.new(name);
     endfunction
+
+    constraint c_align {
+        (PADDR[1:0] != 0) == misaligned;
+        solve misaligned before PADDR;
+    }
 endclass

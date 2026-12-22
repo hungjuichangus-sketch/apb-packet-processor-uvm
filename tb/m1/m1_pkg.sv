@@ -57,4 +57,6 @@ package m1_pkg;
     `include "m1_pkt_mem_data_test.sv"
     `include "m1_pkt_mem_isolation_seq.sv"
     `include "m1_pkt_mem_isolation_test.sv"
+    `include "m1_random_seq.sv"
+    `include "m1_random_test.sv"
 endpackage
