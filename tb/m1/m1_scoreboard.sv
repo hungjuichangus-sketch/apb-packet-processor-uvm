@@ -18,7 +18,7 @@ class m1_scoreboard extends uvm_scoreboard;
         bit exp_slverr;
         model.predict(item, exp_rdata, exp_slverr);
         `uvm_info("SCB", $sformatf("%s addr=0x%03h wdata=0x%08h | act rdata=0x%08h slverr=%0b | exp rdata=0x%08h slverr=%0b",
-            item.PWRITE ? "WR" : "RD", item.PADDR, item.PWDATA, item.PRDATA, item.PSLVERR, exp_rdata, exp_slverr), UVM_LOW)
+            item.PWRITE ? "WR" : "RD", item.PADDR, item.PWDATA, item.PRDATA, item.PSLVERR, exp_rdata, exp_slverr), UVM_HIGH)
         if(item.PRDATA != exp_rdata)
             `uvm_error("SCB", $sformatf("PRDATA mismatch: addr=0x%03h act=0x%08h exp=0x%08h", item.PADDR, item.PRDATA, exp_rdata))
         if(item.PSLVERR != exp_slverr)

@@ -6,6 +6,7 @@ package m1_pkg;
 
     `include "m1_ref_model.sv"
     `include "m1_scoreboard.sv"
+    `include "m1_coverage.sv"
     `include "m1_env.sv"
     `include "m1_reset_seq.sv"
     `include "m1_base_test.sv"
